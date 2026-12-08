@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Equipment Borrowing System{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'borrowing/css/custom.css' %}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" id="nav-brand" href="{% url 'dashboard' %}">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-2 bg-white bg-opacity-10 px-2 py-1">
+                    <i class="bi bi-box-seam"></i>
+                </span>
+                <span>Equipment Borrowing System</span>
+            </a>
+            {% if user.is_authenticated %}
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" id="nav-dashboard" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'equipment' in request.resolver_match.url_name %}active{% endif %}" id="nav-equipment" href="{% url 'equipment_list' %}">
+                            <i class="bi bi-tools me-1"></i>Equipment
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'borrow' in request.resolver_match.url_name %}active{% endif %}" id="nav-borrows" href="{% url 'borrow_list' %}">
+                            <i class="bi bi-arrow-left-right me-1"></i>Borrow Records
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2 pt-2 pt-lg-0">
+                    <span class="user-pill" id="nav-username">
+                        <i class="bi bi-person-circle"></i>
+                        <span>{{ user.username }}</span>
+                    </span>
+                    <form method="post" action="{% url 'logout' %}" id="logout-form" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" id="btn-logout" class="btn btn-outline-light btn-sm px-3">
+                            <i class="bi bi-box-arrow-right me-1"></i>Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container py-4 flex-grow-1">
+        <div id="alert-container">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-top py-3 mt-auto">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 text-muted small">
+            <span>Equipment Borrowing System</span>
+            <span>C-PEITEL2B Final Group Project</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

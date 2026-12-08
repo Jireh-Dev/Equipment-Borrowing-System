@@ -1,0 +1,110 @@
+{% extends 'borrowing/base.html' %}
+
+{% block title %}Borrow Records | Equipment Borrowing System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Borrow Records</h1>
+        <p class="text-muted mb-0 small">Track active, overdue, and returned equipment transactions</p>
+    </div>
+    <a href="{% url 'borrow_create' %}" id="btn-new-borrow" class="btn btn-accent">
+        <i class="bi bi-plus-circle me-1"></i>New Borrow
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body p-3 p-lg-4">
+        <form method="get" action="{% url 'borrow_list' %}" id="borrow-filter-form" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="borrow-status-filter" class="form-label fw-semibold small">Filter by Status</label>
+                <select id="borrow-status-filter" name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">All Statuses</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if selected_status %}
+            <div class="col-md-2">
+                <a href="{% url 'borrow_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i>Clear Filter
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern align-middle" id="borrow-table">
+                <thead>
+                    <tr>
+                        <th>Equipment</th>
+                        <th>Borrower</th>
+                        <th>Qty</th>
+                        <th>Borrow Date</th>
+                        <th>Due Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                        <th>Processed By</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="borrow-table-body">
+                    {% for record in records %}
+                    <tr id="borrow-row-{{ record.pk }}">
+                        <td>
+                            <div class="fw-semibold">{{ record.equipment.name }}</div>
+                            <div class="small text-muted"><code>{{ record.equipment.item_code }}</code></div>
+                        </td>
+                        <td>
+                            <div class="fw-medium">{{ record.borrower_name }}</div>
+                            <div class="small text-muted">{{ record.borrower_id }} &bull; {{ record.borrower_email }}</div>
+                        </td>
+                        <td class="fw-semibold">{{ record.quantity }}</td>
+                        <td class="small">{{ record.borrow_date }}</td>
+                        <td class="small">{{ record.due_date }}</td>
+                        <td class="small">{{ record.return_date|default:"—" }}</td>
+                        <td>
+                            {% if record.status == 'Returned' %}
+                                <span class="badge-pill-soft badge-soft-success"><i class="bi bi-check-circle-fill"></i>Returned</span>
+                            {% elif record.is_overdue %}
+                                <span class="badge-pill-soft badge-soft-danger"><i class="bi bi-exclamation-circle-fill"></i>Overdue</span>
+                            {% else %}
+                                <span class="badge-pill-soft badge-soft-warning"><i class="bi bi-clock-fill"></i>Borrowed</span>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">{{ record.processed_by.username|default:"—" }}</td>
+                        <td class="text-end">
+                            {% if record.status != 'Returned' %}
+                            <form method="post" action="{% url 'borrow_return' record.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" id="btn-return-{{ record.pk }}" class="btn btn-sm btn-accent">
+                                    <i class="bi bi-check2-circle me-1"></i>Mark Returned
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="badge-pill-soft badge-soft-neutral">Completed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="bi bi-arrow-left-right"></i></div>
+                                <div class="fw-semibold text-dark">No borrow records found</div>
+                                <div class="small">Issue equipment with "New Borrow" to see records here.</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

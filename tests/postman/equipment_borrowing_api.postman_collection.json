@@ -1,0 +1,263 @@
+{
+  "info": {
+    "_postman_id": "7f6b5a9e-8c1a-4b22-9f4e-2026cpeitel2b",
+    "name": "Equipment Borrowing System API",
+    "description": "Postman collection for testing the Equipment Borrowing System Django JSON APIs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "csrftoken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Unauthorized POST Create Equipment (Expect 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 401 Unauthorized', function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              "pm.test('Response contains error JSON', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('error');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrftoken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item_code\": \"PM-UNAUTH-01\",\n  \"name\": \"Unauthorized Item\",\n  \"category\": \"Testing\",\n  \"total_quantity\": 1,\n  \"available_quantity\": 1,\n  \"condition\": \"Good\",\n  \"location\": \"Lab 1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/create/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipment",
+            "create",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET Equipment List (Authenticated 200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response has items array and count', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('count');",
+              "    pm.expect(jsonData).to.have.property('items');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/?q=&category=",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipment",
+            ""
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": ""
+            },
+            {
+              "key": "category",
+              "value": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET Borrow Records (Authenticated 200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response has records array and count', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('count');",
+              "    pm.expect(jsonData).to.have.property('records');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/borrows/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "borrows",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Authenticated POST Create Equipment (Expect 201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Created item is returned', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('item');",
+              "    pm.expect(jsonData.item.item_code).to.eql('PM-EQ-101');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrftoken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item_code\": \"PM-EQ-101\",\n  \"name\": \"Postman Test Tripod\",\n  \"category\": \"Media Production\",\n  \"total_quantity\": 4,\n  \"available_quantity\": 4,\n  \"condition\": \"Good\",\n  \"location\": \"Multimedia Studio\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/create/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipment",
+            "create",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Invalid POST Create Equipment (Expect 400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Validation errors are returned', function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('errors');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrftoken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"item_code\": \"PM-EQ-BAD\",\n  \"name\": \"Invalid Stock Item\",\n  \"category\": \"Testing\",\n  \"total_quantity\": 2,\n  \"available_quantity\": 10,\n  \"condition\": \"Good\",\n  \"location\": \"Lab 1\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipment/create/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipment",
+            "create",
+            ""
+          ]
+        }
+      }
+    }
+  ]
+}
+

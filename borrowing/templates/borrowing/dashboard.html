@@ -1,0 +1,187 @@
+{% extends 'borrowing/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | Equipment Borrowing System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Dashboard</h1>
+        <p class="text-muted mb-0 small">Live inventory overview and recent borrowing activity</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'equipment_create' %}" id="btn-dashboard-add-equipment" class="btn btn-outline-primary">
+            <i class="bi bi-plus-circle me-1"></i>Add Equipment
+        </a>
+        <a href="{% url 'borrow_create' %}" id="btn-dashboard-new-borrow" class="btn btn-accent">
+            <i class="bi bi-arrow-up-right-circle me-1"></i>New Borrow
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card stat-card-accent-primary h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-3 p-lg-4">
+                <div>
+                    <div class="stat-label mb-1">Equipment Items</div>
+                    <div class="stat-value" id="metric-total-items">{{ total_items }}</div>
+                </div>
+                <div class="stat-card-icon bg-light text-primary border">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card stat-card-accent-success h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-3 p-lg-4">
+                <div>
+                    <div class="stat-label mb-1">Available Units</div>
+                    <div class="stat-value text-success" id="metric-available-units">{{ total_available_units }}</div>
+                </div>
+                <div class="stat-card-icon badge-soft-success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card stat-card-accent-warning h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-3 p-lg-4">
+                <div>
+                    <div class="stat-label mb-1">Active Borrows</div>
+                    <div class="stat-value text-warning" id="metric-active-borrows">{{ active_borrows }}</div>
+                </div>
+                <div class="stat-card-icon badge-soft-warning">
+                    <i class="bi bi-arrow-left-right"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card stat-card-accent-danger h-100">
+            <div class="card-body d-flex align-items-center justify-content-between p-3 p-lg-4">
+                <div>
+                    <div class="stat-label mb-1">Overdue Items</div>
+                    <div class="stat-value text-danger" id="metric-overdue-items">{{ overdue_items }}</div>
+                </div>
+                <div class="stat-card-icon badge-soft-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-tags me-2 text-secondary"></i>Category Breakdown</h2>
+                <span class="badge-pill-soft badge-soft-neutral">{{ category_breakdown|length }} categories</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle" id="category-breakdown-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Items</th>
+                                <th class="text-end">Available</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in category_breakdown %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ row.category }}</div>
+                                    <div class="category-progress mt-1">
+                                        <div class="category-progress-bar" data-pct="{% if row.available_units %}100{% else %}0{% endif %}"></div>
+                                    </div>
+                                </td>
+                                <td class="text-end"><span class="badge-pill-soft badge-soft-neutral">{{ row.total }}</span></td>
+                                <td class="text-end fw-semibold">{{ row.available_units|default:0 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon"><i class="bi bi-tags"></i></div>
+                                        <div class="fw-semibold text-dark">No categories yet</div>
+                                        <div class="small">Add equipment items to see category stats.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-secondary"></i>Recent Borrow Activity</h2>
+                <a href="{% url 'borrow_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle" id="recent-borrows-table">
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Borrower</th>
+                                <th>Qty</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_borrows %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ record.equipment.name }}</div>
+                                    <div class="small text-muted">{{ record.equipment.item_code }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-medium">{{ record.borrower_name }}</div>
+                                    <div class="small text-muted">{{ record.borrower_id }}</div>
+                                </td>
+                                <td class="fw-semibold">{{ record.quantity }}</td>
+                                <td class="small">{{ record.due_date }}</td>
+                                <td>
+                                    {% if record.status == 'Returned' %}
+                                        <span class="badge-pill-soft badge-soft-success"><i class="bi bi-check-circle-fill"></i>Returned</span>
+                                    {% elif record.is_overdue %}
+                                        <span class="badge-pill-soft badge-soft-danger"><i class="bi bi-exclamation-circle-fill"></i>Overdue</span>
+                                    {% else %}
+                                        <span class="badge-pill-soft badge-soft-warning"><i class="bi bi-clock-fill"></i>Borrowed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon"><i class="bi bi-arrow-left-right"></i></div>
+                                        <div class="fw-semibold text-dark">No borrow activity yet</div>
+                                        <div class="small">Create a borrow record to track issued equipment.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'borrowing/js/app.js' %}"></script>
+{% endblock %}

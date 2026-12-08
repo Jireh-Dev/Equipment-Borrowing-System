@@ -1,0 +1,32 @@
+{% extends 'borrowing/base.html' %}
+
+{% block title %}Delete Equipment | Equipment Borrowing System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white py-3 px-4">
+                <h1 class="h5 fw-bold mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion</h1>
+            </div>
+            <div class="card-body p-4">
+                <p class="mb-3">
+                    Are you sure you want to delete equipment item
+                    <strong>{{ item.name }}</strong> (<code>{{ item.item_code }}</code>)?
+                </p>
+                <div class="alert alert-warning border-0 small mb-4">
+                    <i class="bi bi-info-circle me-1"></i>
+                    This action will also remove any linked borrow records and cannot be undone.
+                </div>
+                <form method="post" id="delete-equipment-form" class="d-flex justify-content-end gap-2">
+                    {% csrf_token %}
+                    <a href="{% url 'equipment_list' %}" id="btn-cancel-delete" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" id="btn-confirm-delete" class="btn btn-danger px-4">
+                        <i class="bi bi-trash me-1"></i>Delete Equipment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
